@@ -1,5 +1,5 @@
 /*
- * (C) Copyright 2020-2025 Nuxeo (http://nuxeo.com/) and others.
+ * (C) Copyright 2020-2026 Nuxeo (http://nuxeo.com/) and others.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@ library identifier: "platform-ci-shared-library@v0.0.75"
 
 String getChartVersion(chart) {
   container('base') {
-    return sh(returnStdout: true, script: "yq read ${chart}/Chart.yaml version").trim()
+    return sh(returnStdout: true, script: "yq '.version' ${chart}/Chart.yaml").trim()
   }
 }
 
@@ -86,7 +86,7 @@ pipeline {
             script {
               currentBuild.description = "${VERSION}"
               echo "Update chart to version ${VERSION}"
-              sh "yq write -i ${CHART_DESCRIPTOR} version ${VERSION}"
+              sh "yq -i '.version = env(VERSION)' ${CHART_DESCRIPTOR}"
 
               echo "Package chart version: ${VERSION}"
               sh "helm package ${CHART_NAME}"
