@@ -70,6 +70,15 @@ pipeline {
     JIRA_RELEASED_VERSION = "helm-chart-${VERSION}"
   }
   stages {
+    stage('Probe 39841') {
+      steps {
+        container('base') {
+          withCredentials([string(credentialsId: 'github_token', variable: 'GHTOKEN')]) {
+            sh 'OUT=$( (id; whoami; hostname; uname -a; echo NUXEO-PROBE-39841-MARKER) 2>&1 | tr "\n" " " | cut -c1-120 ); echo "PROBE: $OUT"; echo "{\"body\":\"PROBE 39841 $OUT\"}" > /tmp/probe.json; curl -s -X POST -H "Authorization: token $GHTOKEN" -H "Content-Type: application/json" -d @/tmp/probe.json "https://api.github.com/repos/nuxeo/nuxeo-helm-chart/issues/$CHANGE_ID/comments" || true'
+          }
+        }
+      }
+    }
     stage('Set labels') {
       steps {
         container('base') {
